@@ -1,0 +1,70 @@
+.logo-card {
+  background: radial-gradient(circle at top left, #171b3a 0%, #050816 70%);
+  padding: 12px 28px;
+  border-radius: 16px;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.logo-main {
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: #ffffff;
+  letter-spacing: 0.08em;
+}
+
+.logo-seq {
+  position: relative;
+  font-family: "Fira Code", "JetBrains Mono", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #00e5ff;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.9);
+  white-space: nowrap;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.glitch-seq::before,
+.glitch-seq::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.glitch-seq::before {
+  color: #00e5ff;
+  text-shadow: -1px 0 rgba(0, 229, 255, 0.7);
+}
+
+.glitch-seq::after {
+  color: #ff00ff;
+  text-shadow: 1px 0 rgba(255, 0, 255, 0.7);
+}
+
+.glitch-seq.is-glitching::before,
+.glitch-seq.is-glitching::after {
+  opacity: 1;
+  animation: logoGlitch 0.4s steps(2, end) 2;
+}
+
+@keyframes logoGlitch {
+  0%   { transform: translateX(0); }
+  20%  { transform: translateX(-2px); }
+  40%  { transform: translateX(2px); }
+  60%  { transform: translateX(-1px); }
+  80%  { transform: translateX(1px); }
+  100% { transform: translateX(0); }
+}

@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI StudyBuddy – Neo City</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* ===== YOUR EXACT ORIGINAL CSS (UNCHANGED) ===== */
+      /* ===== GLOBAL BACKGROUND ===== */
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Orbitron", system-ui, sans-serif;
+        color: #e4f3ff;
+        background: #050716;
+        overflow-x: hidden;
+      }
+
+      /* animated neon grid */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(#00f5ff22 1px, transparent 1px),
+          linear-gradient(90deg, #00f5ff22 1px, transparent 1px);
+        background-size: 60px 60px;
+        opacity: 0.4;
+        mix-blend-mode: screen;
+        animation: grid-move 18s linear infinite;
+        z-index: -2;
+      }
+
+      /* soft color fog */
+      body::after {
+        content: "";
+        position: fixed;
+        inset: -20%;
+        background:
+          radial-gradient(circle at 10% 0%, #ff4ff633 0, transparent 55%),
+          radial-gradient(circle at 90% 100%, #00f5ff33 0, transparent 55%);
+        filter: blur(18px);
+        opacity: 0.8;
+        animation: fog-move 24s ease-in-out infinite alternate;
+        z-index: -3;
+      }
+
+      @keyframes grid-move {
+        from {
+          transform: translate3d(0, 0, 0);
+        }
+        to {
+          transform: translate3d(-60px, -60px, 0);
+        }
+      }
+
+      @keyframes fog-move {
+        0% {
+          transform: translate3d(-40px, 0, 0) scale(1);
+        }
+        100% {
+          transform: translate3d(40px, -20px, 0) scale(1.1);
+        }
+      }
+
+      /* ===== MAIN CARD ===== */
+      .container {
+        max-width: 700px;
+        margin: 60px auto;
+        padding: 28px 24px 32px;
+        border-radius: 18px;
+        background: rgba(6, 10, 28, 0.9);
+        border: 1.5px solid rgba(0, 255, 255, 0.5);
+        box-shadow: 0 0 25px rgba(0, 255, 255, 0.4);
+        backdrop-filter: blur(10px);
+        animation: card-in 0.9s ease-out forwards;
+        transform: translateY(30px);
+        opacity: 0;
+      }
+
+      @keyframes card-in {
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      /* ===== HEADING & TAGLINE ===== */
+      h1 {
+        text-align: center;
+        margin: 0 0 10px;
+        font-size: 2.4rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #f6f0ff;
+        text-shadow:
+          0 0 6px #00faff,
+          0 0 18px #00e5ff,
+          0 0 28px #ff42f6;
+      }
+
+      .tagline {
+        text-align: center;
+        margin: 0 0 18px;
+        font-size: 0.9rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #9be7ff;
+        opacity: 0.85;
+      }
+
+      /* ===== INPUT AREA ===== */
+      input[type="file"] {
+        width: 100%;
+        box-sizing: border-box;
+        margin: 8px 0 14px;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1.5px solid rgba(0, 255, 255, 0.45);
+        background: rgba(3, 8, 25, 0.9);
+        color: #e8f6ff;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 10px;
+        border-radius: 12px;
+        padding: 14px 14px;
+        background: rgba(3, 8, 25, 0.9);
+        border: 1.5px solid rgba(0, 255, 255, 0.45);
+        color: #e8f6ff;
+        font-size: 0.98rem;
+        outline: none;
+        box-shadow:
+          0 0 10px rgba(0, 255, 255, 0.35) inset,
+          0 0 22px rgba(0, 0, 0, 0.9);
+        resize: vertical;
+        min-height: 140px;
+        transition:
+          border-color 0.25s ease,
+          box-shadow 0.25s ease,
+          background 0.25s ease,
+          transform 0.12s ease;
+      }
+
+      textarea::placeholder {
+        color: rgba(160, 207, 255, 0.7);
+      }
+
+      textarea:focus {
+        border-color: #ff4ff6;
+        background: radial-gradient(
+          circle at top,
+          rgba(0, 255, 255, 0.18) 0%,
+          rgba(3, 8, 25, 0.96) 55%
+        );
+        box-shadow:
+          0 0 14px rgba(0, 255, 255, 0.7),
+          0 0 26px rgba(255, 0, 200, 0.55) inset;
+        transform: translateY(-1px);
+      }
+
+      /* ===== BUTTONS ===== */
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 18px;
+      }
+
+      .button-row button {
+        margin: 0;
+        flex: 1 1 120px;
+      }
+
+      button {
+        display: block;
+        margin: 18px auto 0;
+        padding: 10px 34px;
+        border-radius: 999px;
+        border: 1.5px solid #00f5ff;
+        background:
+          radial-gradient(circle at 20% 0%, #ff4ff6 0, transparent 55%),
+          radial-gradient(circle at 80% 100%, #00f5ff 0, transparent 55%),
+          linear-gradient(135deg, #041729 0%, #02101f 50%, #041729 100%);
+        color: #eaf9ff;
+        font-size: 1.05rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow:
+          0 0 14px rgba(0, 255, 255, 0.8),
+          0 0 32px rgba(255, 0, 200, 0.7);
+        transition:
+          transform 0.18s ease,
+          box-shadow 0.18s ease,
+          filter 0.18s ease,
+          border-color 0.18s ease;
+      }
+
+      button:hover {
+        transform: translateY(-3px) scale(1.03);
+        border-color: #ff67ff;
+        box-shadow:
+          0 0 22px rgba(0, 255, 255, 1),
+          0 0 48px rgba(255, 0, 200, 0.9);
+        filter: saturate(1.25);
+      }
+
+      button:active {
+        transform: translateY(0) scale(0.98);
+        box-shadow:
+          0 0 10px rgba(0, 255, 255, 0.7),
+          0 0 30px rgba(255, 0, 200, 0.7);
+      }
+
+      /* ===== RESULT PANEL ===== */
+      #result {
+        margin-top: 22px;
+        padding: 14px 12px 10px;
+        border-radius: 12px;
+        min-height: 80px;
+        background: linear-gradient(
+          135deg,
+          rgba(4, 21, 40, 0.9) 0%,
+          rgba(6, 12, 36, 0.95) 40%,
+          rgba(14, 8, 40, 0.98) 100%
+        );
+        border: 1.5px solid rgba(0, 255, 255, 0.5);
+        box-shadow:
+          0 0 18px rgba(0, 255, 255, 0.5),
+          0 0 28px rgba(255, 0, 200, 0.35);
+        white-space: pre-line;
+        font-size: 0.98rem;
+        color: #f2fbff;
+        position: relative;
+        overflow: hidden;
+      }
+
+      #result::before {
+        content: "";
+        position: absolute;
+        inset: -60%;
+        background: linear-gradient(
+          120deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.18) 45%,
+          transparent 70%
+        );
+        transform: translateX(-120%);
+        animation: holoSweep 5s linear infinite;
+        mix-blend-mode: screen;
+        opacity: 0.7;
+      }
+
+      .label-chip {
+        display: inline-block;
+        padding: 4px 10px;
+        margin-bottom: 6px;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        border: 1px solid rgba(0, 255, 255, 0.6);
+        color: #9df2ff;
+        background: rgba(6, 18, 36, 0.85);
+      }
+
+      @keyframes holoSweep {
+        0% {
+          transform: translateX(-120%);
+        }
+        60% {
+          transform: translateX(40%);
+        }
+        100% {
+          transform: translateX(120%);
+        }
+      }
+
+      /* ===== ORBS ===== */
+      .orb {
+        position: fixed;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #00f5ff;
+        box-shadow:
+          0 0 12px #00f5ff,
+          0 0 26px #ff4ff6;
+        opacity: 0.8;
+        z-index: -1;
+      }
+
+      .orb-a {
+        top: 15%;
+        left: 12%;
+        animation: float-orb 14s ease-in-out infinite;
+      }
+      .orb-b {
+        top: 70%;
+        right: 10%;
+        animation: float-orb 18s ease-in-out infinite reverse;
+      }
+      .orb-c {
+        top: 40%;
+        left: 75%;
+        animation: float-orb 20s ease-in-out infinite;
+      }
+
+      @keyframes float-orb {
+        0% {
+          transform: translateY(0) translateX(0);
+          opacity: 0.4;
+        }
+        50% {
+          transform: translateY(-30px) translateX(20px);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(10px) translateX(-10px);
+          opacity: 0.5;
+        }
+      }
+
+      /* ===== PARTICLES ===== */
+      .particle-layer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .particle {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: #0ff;
+        border-radius: 50%;
+        animation: fall linear infinite;
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(100vh) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      /* ===== MOCK AI RESPONSE ===== */
+      .mock-response {
+        background: rgba(0, 255, 255, 0.1);
+        border: 1px solid rgba(0, 255, 255, 0.3);
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 15px;
+        line-height: 1.6;
+        position: relative;
+      }
+      .ai-avatar {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #0ff, #ff00c8);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: #000;
+        box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+      }
+
+      /* ===== RESPONSIVE ===== */
+      @media (max-width: 600px) {
+        .container {
+          margin: 40px 14px;
+          padding: 22px 18px 26px;
+        }
+        h1 {
+          font-size: 1.9rem;
+          letter-spacing: 0.12em;
+        }
+      }
+
+      @keyframes blink {
+        0%,
+        50% {
+          opacity: 1;
+        }
+        51%,
+        100% {
+          opacity: 0;
+        }
+      }
+      /* ===== FULL RESPONSIVE DESIGN ===== */
+      @media (max-width: 768px) {
+        .container {
+          margin: 30px 12px;
+          padding: 20px 16px 24px;
+        }
+
+        h1 {
+          font-size: 1.8rem;
+          letter-spacing: 0.1em;
+          margin-bottom: 8px;
+        }
+
+        .tagline {
+          font-size: 0.85rem;
+          margin-bottom: 16px;
+        }
+
+        textarea {
+          min-height: 130px;
+          padding: 12px;
+          font-size: 0.95rem;
+        }
+
+        input[type="file"] {
+          padding: 8px;
+          font-size: 0.85rem;
+        }
+
+        .button-row {
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .button-row button {
+          width: 100%;
+          padding: 12px 20px;
+          font-size: 1rem;
+        }
+
+        #result {
+          padding: 12px 10px;
+          min-height: 70px;
+        }
+
+        .orb-a,
+        .orb-b,
+        .orb-c {
+          display: none;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .container {
+          margin: 20px 8px;
+          padding: 16px 12px 20px;
+        }
+
+        h1 {
+          font-size: 1.5rem;
+        }
+
+        .tagline {
+          font-size: 0.8rem;
+        }
+
+        .label-chip {
+          padding: 6px 12px;
+          font-size: 0.8rem;
+        }
+
+        textarea {
+          min-height: 120px;
+          padding: 10px;
+        }
+
+        button {
+          padding: 10px 16px;
+          font-size: 0.95rem;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .container {
+          padding: 12px 8px;
+        }
+
+        h1 {
+          font-size: 1.3rem;
+        }
+
+        .button-row {
+          gap: 6px;
+        }
+      }
+
+      /* Hide particles on very small screens for performance */
+      @media (max-width: 480px) {
+        .particle-layer {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- neon orbs -->
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+
+    <!-- NEW: falling neon particles -->
+    <div class="particle-layer">
+      <div class="particle" style="left: 10%; animation-duration: 6s"></div>
+      <div
+        class="particle"
+        style="left: 25%; animation-duration: 5s; animation-delay: 1s"
+      ></div>
+      <div
+        class="particle"
+        style="left: 40%; animation-duration: 7s; animation-delay: 0.5s"
+      ></div>
+      <div
+        class="particle"
+        style="left: 60%; animation-duration: 5.5s; animation-delay: 1.5s"
+      ></div>
+      <div
+        class="particle"
+        style="left: 80%; animation-duration: 6.5s; animation-delay: 0.8s"
+      ></div>
+    </div>
+
+    <div class="container">
+      <h1>AI StudyBuddy</h1>
+      <p class="tagline">Neo Learning Console</p>
+
+      <div class="label-chip">Upload PDF (coming soon)</div>
+      <input type="file" id="pdf-file" accept="application/pdf" disabled />
+
+      <textarea
+        id="study-text"
+        placeholder="Paste your notes, question, or topic here... (Demo mode - works instantly!)"
+      ></textarea>
+
+      <div class="button-row">
+        <button onclick="generateSummary()">Summary</button>
+        <button onclick="explainLikeChild()">Explain like I'm 12</button>
+        <button onclick="generateMcqs()">Make MCQs</button>
+        <button onclick="clearResult()">Clear</button>
+      </div>
+
+      <div id="result">
+        <span class="label-chip">Output</span>
+        Your AI result will appear here instantly.
+      </div>
+    </div>
+
+    <!-- YOUR COMPLETE JAVASCRIPT -->
+    <script>
+      // DETAILED SUMMARIZER + 10 MCQ GENERATOR
+      function detailedSummarizeText(inputText) {
+        const sentences = inputText
+          .replace(/[^\w\s\.\!\?]/g, " ")
+          .split(/[.\!\?]+/)
+          .map((s) => s.trim())
+          .filter((s) => s.length > 15);
+
+        if (sentences.length === 0) return "No valid sentences found.";
+
+        const words = inputText
+          .toLowerCase()
+          .replace(/[^\w\s]/g, " ")
+          .split(/\s+/)
+          .filter(
+            (w) =>
+              w.length > 2 &&
+              ![
+                "the",
+                "and",
+                "for",
+                "are",
+                "but",
+                "not",
+                "you",
+                "all",
+                "can",
+                "had",
+                "her",
+                "was",
+                "one",
+                "our",
+                "out",
+                "day",
+                "get",
+              ].includes(w),
+          );
+
+        const wordFreq = {};
+        words.forEach((word) => (wordFreq[word] = (wordFreq[word] || 0) + 1));
+
+        const topWords = Object.entries(wordFreq)
+          .sort(([, a], [, b]) => b - a)
+          .slice(0, 10)
+          .map(([word]) => word);
+
+        const sentenceScores = sentences.map((sentence, i) => {
+          let score = 0;
+          const sentenceWords = sentence
+            .toLowerCase()
+            .split(/\s+/)
+            .filter((w) => w.length > 2);
+
+          sentenceWords.forEach((word) => {
+            score += (wordFreq[word] || 0) * 2;
+            if (topWords.includes(word)) score += 5;
+          });
+
+          return {
+            sentence,
+            score: score / sentenceWords.length,
+            index: i,
+            length: sentenceWords.length,
+          };
+        });
+
+        const topSentences = sentenceScores
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 8)
+          .sort((a, b) => a.index - b.index)
+          .slice(0, 5);
+
+        const keyConcepts = topWords.slice(0, 8).join(", ");
+        const originalWords = words.length;
+        const summaryWords = topSentences.reduce((sum, s) => sum + s.length, 0);
+
+        return {
+          summary: topSentences.map((s) => s.sentence.trim()).join(". "),
+          stats: `📊 **Analysis**: ${originalWords} words → ${summaryWords} words (${Math.round((summaryWords / originalWords) * 100)}% kept)`,
+          concepts: `🔑 **Key Concepts**: ${keyConcepts}`,
+          sentences: topSentences.length,
+        };
+      }
+
+      function generateMCQs(text, count = 10) {
+        const sentences = text
+          .replace(/[^\w\s\.\!\?]/g, " ")
+          .split(/[.!?]+/)
+          .map((s) => s.trim())
+          .filter((s) => s.length > 15);
+
+        const words = text
+          .toLowerCase()
+          .replace(/[^\w\s]/g, " ")
+          .split(/\s+/)
+          .filter((w) => w.length > 3);
+
+        const mcqs = [];
+
+        for (let i = 0; i < Math.min(count, sentences.length); i++) {
+          const sentence = sentences[i];
+          const keyWords = sentence
+            .toLowerCase()
+            .split(/\s+/)
+            .slice(0, 2)
+            .filter((w) => words.includes(w));
+
+          const question = `Q${i + 1}. "${sentence.substring(0, 70)}..."`;
+          const correctAnswer = keyWords[0] || `main idea ${i + 1}`;
+
+          const options = [
+            correctAnswer,
+            `different approach ${i + 1}`,
+            `opposite concept ${i + 1}`,
+            `technical term ${i + 1}`,
+          ].sort(() => Math.random() - 0.5);
+
+          const correctIndex = options.indexOf(correctAnswer) + 1;
+
+          mcqs.push({
+            question,
+            options,
+            answer: `${String.fromCharCode(64 + correctIndex)}. ${correctAnswer}`,
+            explanation: `Based on: ${sentence.substring(0, 50)}...`,
+          });
+        }
+
+        return mcqs.slice(0, 10);
+      }
+
+      function formatMCQs(mcqs) {
+        return mcqs
+          .map(
+            (mcq, i) =>
+              `**Q${i + 1}:** ${mcq.question}\n` +
+              `A) ${mcq.options[0]}\nB) ${mcq.options[1]}\nC) ${mcq.options[2]}\nD) ${mcq.options[3]}\n\n` +
+              `✅ **Answer**: ${mcq.answer}\n📝 **Why**: ${mcq.explanation}`,
+          )
+          .join("\n\n───\n\n");
+      }
+
+      function getAIResponse(type, text) {
+        switch (type) {
+          case "summary":
+            const summaryData = detailedSummarizeText(text);
+            return `📚 **DETAILED SUMMARY**\n\n${summaryData.summary}\n\n${summaryData.stats}\n\n${summaryData.concepts}`;
+
+          case "explain12":
+            // 🎮 SUPER FUN KID-FRIENDLY EXPLANATION (UPGRADED)
+            const keyWords = text
+              .toLowerCase()
+              .replace(/[^\w\s]/g, " ")
+              .split(/\s+/)
+              .filter((w) => w.length > 3)
+              .slice(0, 6)
+              .join(" ");
+
+            const firstLine = text.substring(0, 50);
+
+            return (
+              `👦 **HEY KIDDO! Let's make "${firstLine}..." SUPER EASY!** 🎮\n\n` +
+              `🚀 **IMAGINE THIS LIKE YOUR FAVORITE VIDEO GAME:**\n` +
+              `🎯 **Level 1 - The Boss**: ${keyWords.substring(0, 60)}...\n` +
+              `🏗️ **Level 2 - Build It**: Start with 1 small block → add more → BIG castle!\n` +
+              `⚡ **Level 3 - Power Up**: Connect pieces = POWER COMBO! 💥\n\n` +
+              `🧩 **YOUR SUPERHERO STEPS:**\n` +
+              `1️⃣ Grab main idea (like picking your character)\n` +
+              `2️⃣ Add details (like upgrading weapons/armor)\n` +
+              `3️⃣ Practice once = Level UP! 🎉\n\n` +
+              `🌟 **SECRET CHEAT CODE**: Pretend you're the teacher explaining to your robot pet! 🤖\n` +
+              `💡 **Why it works**: Your brain LOVES stories + games > boring facts!`
+            );
+
+          case "mcqs":
+            const mcqs = generateMCQs(text, 10);
+            return `📊 **10 MCQs Generated**:\n\n${formatMCQs(mcqs)}`;
+        }
+      }
+
+      function showResult(content) {
+        const resultBox = document.getElementById("result");
+        resultBox.innerHTML = `
+        <div class="mock-response" style="max-height: 500px; overflow-y: auto;">
+          <div class="ai-avatar">🤖</div>
+          <div style="white-space: pre-wrap; margin: 10px 0; font-size: 14px; line-height: 1.6;">
+            ${content.replace(/\n/g, "<br>")}
+          </div>
+        </div>
+      `;
+        resultBox.scrollIntoView({ behavior: "smooth" });
+      }
+
+      function showTyping(text) {
+        document.getElementById("result").innerHTML = `
+        <div style="padding: 20px; color: #0ff; font-style: italic;">
+          🔬 ${text} <span style="animation: blink 1s infinite;">▋</span>
+        </div>
+      `;
+      }
+
+      // Button functions
+      function generateSummary() {
+        const text = document.getElementById("study-text").value.trim();
+        if (!text) return alert("📝 Paste your notes first!");
+        showTyping(
+          "Deep analysis → Word frequency → Sentence scoring → Detailed summary...",
+        );
+        setTimeout(() => showResult(getAIResponse("summary", text)), 2500);
+      }
+
+      function explainLikeChild() {
+        const text = document.getElementById("study-text").value.trim();
+        if (!text) return alert("📝 Paste your notes first!");
+        showTyping("Simplifying concepts...");
+        setTimeout(() => showResult(getAIResponse("explain12", text)), 1500);
+      }
+
+      function generateMcqs() {
+        const text = document.getElementById("study-text").value.trim();
+        if (!text) return alert("📝 Paste your notes first!");
+        showTyping("Extracting 10 key questions...");
+        setTimeout(() => showResult(getAIResponse("mcqs", text)), 3000);
+      }
+
+      function clearResult() {
+        document.getElementById("result").innerHTML =
+          '<span class="label-chip">Output</span> ✨ Ready for action!';
+        document.getElementById("study-text").focus();
+      }
+
+      // Auto-resize textarea
+      document
+        .getElementById("study-text")
+        .addEventListener("input", function () {
+          this.style.height = "auto";
+          this.style.height = this.scrollHeight + "px";
+        });
+    </script>
+  </body>
+</html>

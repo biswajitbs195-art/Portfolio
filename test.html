@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Apeiron – Portfolio (Logo Sequence)</title>
+
+    <style>
+      /* ===== PAGE BACKGROUND JUST FOR DEMO ===== */
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        background: radial-gradient(
+          circle at top,
+          #071028 0%,
+          #050015 40%,
+          #02000a 100%
+        );
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      /* ===== TOP BAR WRAPPER (LIKE YOUR SITE) ===== */
+      .top-bar {
+        width: 100%;
+        max-width: 1200px;
+        padding: 24px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      /* DARK ROUNDED LOGO BOX */
+      .logo-card {
+        background: radial-gradient(
+          circle at top left,
+          #171b3a 0%,
+          #050816 70%
+        );
+        padding: 18px 40px;
+        border-radius: 16px;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .logo-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #ff2e9f, #5c3bff, #00e5ff);
+        box-shadow: 0 0 20px rgba(0, 229, 255, 0.7);
+      }
+
+      /* ===== EXACT APEIRON TEXT POSITION ===== */
+      .logo-text {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px; /* small gap between “Apeiron” and sequence */
+      }
+
+      .logo-main {
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: #ffffff;
+        letter-spacing: 0.08em;
+      }
+
+      /* animated line directly under “Apeiron” */
+      .logo-seq {
+        position: relative;
+        font-family: "Fira Code", "JetBrains Mono", monospace;
+        font-size: 0.55rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: #00e5ff;
+        text-shadow: 0 0 10px rgba(0, 229, 255, 0.9);
+        white-space: nowrap;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+
+      /* ===== GLITCH EFFECT FOR FINAL PHRASE ===== */
+      .glitch-seq::before,
+      .glitch-seq::after {
+        content: attr(data-text);
+        position: absolute;
+        top: 0;
+        left: 0;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .glitch-seq::before {
+        color: #00e5ff;
+        text-shadow: -1px 0 rgba(0, 229, 255, 0.7);
+      }
+
+      .glitch-seq::after {
+        color: #ff00ff;
+        text-shadow: 1px 0 rgba(255, 0, 255, 0.7);
+      }
+
+      .glitch-seq.is-glitching::before,
+      .glitch-seq.is-glitching::after {
+        opacity: 1;
+        animation: logoGlitch 0.4s steps(2, end) 2;
+      }
+
+      @keyframes logoGlitch {
+        0% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-2px);
+        }
+        40% {
+          transform: translateX(2px);
+        }
+        60% {
+          transform: translateX(-1px);
+        }
+        80% {
+          transform: translateX(1px);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+
+      /* dummy nav on right just to match layout */
+      .nav-links {
+        display: flex;
+        gap: 32px;
+        color: #c7d6ff;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ===== TOP BAR WITH APEIRON LOGO CARD ===== -->
+    <header class="top-bar">
+      <div class="logo-card">
+        <div class="logo-icon"></div>
+
+        <div class="logo-text">
+          <span class="logo-main">Apeiron</span>
+          <!-- sequence appears EXACTLY under Apeiron -->
+          <span class="logo-seq glitch-seq" data-text="HELLO, FUTURE"></span>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <span>Home</span>
+        <span>Projects</span>
+        <span>Skills</span>
+        <span>About</span>
+        <span>Contact</span>
+      </nav>
+    </header>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const phrases = [
+          "HELLO, WORLD",
+          "INITIALIZING...",
+          "SYSTEM ONLINE",
+          "CONNECTION ESTABLISHED",
+          "PROTOCOL: INITIATED",
+          "HELLO, UNIVERSE",
+          "HELLO, FUTURE",
+        ];
+
+        const el = document.querySelector(".logo-seq");
+        if (!el) return;
+
+        let index = 0;
+
+        function showNext() {
+          const text = phrases[index];
+
+          el.style.opacity = 0;
+          el.style.transform = "translateY(2px)";
+
+          setTimeout(() => {
+            el.textContent = text;
+
+            if (text === "HELLO, FUTURE") {
+              el.setAttribute("data-text", text);
+              el.classList.add("is-glitching");
+            } else {
+              el.classList.remove("is-glitching");
+            }
+
+            el.style.opacity = 1;
+            el.style.transform = "translateY(0)";
+          }, 120);
+
+          index = (index + 1) % phrases.length;
+        }
+
+        showNext();
+        setInterval(showNext, 1300);
+      });
+    </script>
+  </body>
+</html>
