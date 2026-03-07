@@ -4,339 +4,454 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Apeiron Portal - Authentication</title>
-     <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: linear-gradient(135deg, #001a33 0%, #0a0033 50%, #1a0033 100%);
-      color: #e8f1ff;
-      min-height: 100vh;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    /* Grid background */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: 
-        linear-gradient(0deg, transparent 24%, rgba(0,255,255,0.03) 25%, rgba(0,255,255,0.03) 26%, transparent 27%, transparent 74%, rgba(0,255,255,0.03) 75%, rgba(0,255,255,0.03) 76%, transparent 77%),
-        linear-gradient(90deg, transparent 24%, rgba(0,255,255,0.03) 25%, rgba(0,255,255,0.03) 26%, transparent 27%, transparent 74%, rgba(0,255,255,0.03) 75%, rgba(0,255,255,0.03) 76%, transparent 77%);
-      background-size: 60px 60px;
-      animation: gridShift 20s linear infinite;
-      z-index: -2;
-      pointer-events: none;
-    }
-
-    @keyframes gridShift { 0% { transform: translateY(0); } 100% { transform: translateY(60px); } }
-
-    /* Orbs */
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: 
-        radial-gradient(circle at 15% 40%, rgba(0,150,255,0.12) 0%, transparent 50%),
-        radial-gradient(circle at 85% 75%, rgba(255,0,200,0.12) 0%, transparent 50%);
-      animation: orbShift 25s ease-in-out infinite;
-      z-index: -1;
-    }
-
-    @keyframes orbShift { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(40px,-40px); } }
-
-    /* Cursor */
-    .cursor-glow {
-      position: fixed;
-      width: 30px; height: 30px;
-      border: 2px solid #0ff;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 9999;
-      box-shadow: 0 0 20px #0ff;
-      display: none;
-    }
-    .cursor-glow.active { display: block; }
-
-    .auth-wrapper {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      position: relative;
-    }
-
-    .auth-container {
-      max-width: 450px;
-      width: 100%;
-      position: relative;
-      z-index: 10;
-    }
-
-    .auth-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(40px);
-    }
-    .auth-orb-1 {
-      width: 350px; height: 350px;
-      background: radial-gradient(circle, rgba(0,255,255,0.18), transparent);
-      top: -150px; left: -150px;
-      animation: float1 12s ease-in-out infinite;
-    }
-    .auth-orb-2 {
-      width: 280px; height: 280px;
-      background: radial-gradient(circle, rgba(255,0,200,0.15), transparent);
-      bottom: -120px; right: -120px;
-      animation: float2 15s ease-in-out infinite;
-    }
-
-    @keyframes float1 { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(35px,35px); } }
-    @keyframes float2 { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-35px,-35px); } }
-
-    .auth-header {
-      text-align: center;
-      margin-bottom: 50px;
-    }
-    .logo-main {
-      font-size: 42px;
-      font-weight: 900;
-      background: linear-gradient(90deg, #0ff, #00ffff, #ff00c8);
-      background-size: 300% 300%;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      animation: glow 3s ease-in-out infinite, gradientShift 4s ease-in-out infinite;
-      letter-spacing: -2px;
-      margin-bottom: 8px;
-    }
-    .auth-subtitle {
-      font-size: 16px;
-      color: #b8e0ff;
-      letter-spacing: 0.5px;
-    }
-
-    @keyframes glow {
-      0%, 100% { text-shadow: 0 0 30px rgba(0,255,255,0.8); }
-      50% { text-shadow: 0 0 40px rgba(0,255,255,1); }
-    }
-    @keyframes gradientShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    .auth-tabs {
-      display: flex;
-      background: rgba(5,0,35,0.95);
-      border: 2px solid rgba(0,255,255,0.4);
-      border-radius: 50px;
-      overflow: hidden;
-      margin-bottom: 40px;
-      box-shadow: 0 0 40px rgba(0,255,255,0.3);
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 18px 28px;
-      background: transparent;
-      color: #b8e0ff;
-      border: none;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.4s;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #00ffff, #ff00c8);
-      color: #000;
-      box-shadow: inset 0 0 20px rgba(255,255,255,0.3);
-    }
-    .tab-btn:hover:not(.active) {
-      color: #00ffff;
-      text-shadow: 0 0 15px #00ffff;
-    }
-
-    .auth-form {
-      display: none;
-      background: rgba(5,0,35,0.95);
-      border-radius: 24px;
-      padding: 40px;
-      border: 2px solid rgba(0,255,255,0.3);
-      backdrop-filter: blur(20px);
-      animation: slideUp 0.6s ease-out;
-    }
-    .auth-form.active {
-      display: block;
-    }
-    .input-group {
-      position: relative;
-      margin-bottom: 30px;
-    }
-    .auth-form input {
-      width: 100%;
-      padding: 20px 24px;
-      background: rgba(10,0,40,0.8);
-      border: 2px solid rgba(0,255,255,0.3);
-      border-radius: 16px;
-      color: #e8f1ff;
-      font-size: 16px;
-      transition: all 0.4s;
-      backdrop-filter: blur(15px);
-    }
-    .auth-form input::placeholder {
-      color: transparent;
-    }
-    .auth-form input:focus {
-      outline: none;
-      border-color: #00ffff;
-      box-shadow: 0 0 30px rgba(0,255,255,0.6);
-      transform: translateY(-2px);
-    }
-    .input-label {
-      position: absolute;
-      top: 20px;
-      left: 24px;
-      color: #b8e0ff;
-      font-size: 14px;
-      font-weight: 600;
-      pointer-events: none;
-      transition: all 0.3s;
-      letter-spacing: 0.5px;
-    }
-    .input-glow {
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      right: 2px;
-      bottom: 2px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #00ffff, #ff00c8);
-      opacity: 0;
-      transition: opacity 0.4s;
-      z-index: -1;
-    }
-    .auth-form input:focus + .input-glow {
-      opacity: 1;
-    }
-
-    .auth-btn {
-      width: 100%;
-      padding: 20px;
-      border-radius: 50px;
-      font-size: 16px;
-      font-weight: 700;
-      border: 2px solid rgba(0,255,255,0.8);
-      background: rgba(0,255,255,0.15);
-      color: #00ffff;
-      cursor: pointer;
-      transition: all 0.4s;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      position: relative;
-      overflow: hidden;
-      margin-top: 10px;
-    }
-    .auth-btn:hover {
-      background: rgba(0,255,255,0.3);
-      transform: translateY(-4px);
-      box-shadow: 0 0 50px rgba(0,255,255,0.8);
-    }
-
-    .form-error {
-      color: #ff6b6b;
-      font-size: 14px;
-      margin-top: 15px;
-      text-align: center;
-      min-height: 20px;
-      padding: 10px;
-    }
-
-    .auth-success {
-      display: none;
-      text-align: center;
-      background: rgba(5,0,35,0.95);
-      border-radius: 24px;
-      padding: 60px 40px;
-      border: 2px solid rgba(0,255,88,0.5);
-      backdrop-filter: blur(20px);
-      animation: fadeInScale 0.8s ease-out;
-    }
-    .auth-success.active {
-      display: block;
-    }
-    .success-icon {
-      font-size: 60px;
-      color: #00ff88;
-      display: block;
-      margin-bottom: 25px;
-      text-shadow: 0 0 25px #00ff88;
-      animation: pulse 2s ease-in-out infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.1); }
-    }
-    .auth-success h3 {
-      color: #00ffff;
-      font-size: 28px;
-      margin-bottom: 12px;
-      text-shadow: 0 0 25px #00ffff;
-    }
-    .auth-success p {
-      color: #b8e0ff;
-      font-size: 16px;
-    }
-
-    .back-link {
-      position: absolute;
-      top: 30px;
-      left: 30px;
-      color: #0ff;
-      text-decoration: none;
-      font-weight: 600;
-      padding: 12px 24px;
-      border: 2px solid rgba(0,255,255,0.5);
-      border-radius: 25px;
-      transition: all 0.3s;
-      backdrop-filter: blur(10px);
-    }
-    .back-link:hover {
-      background: rgba(0,255,255,0.1);
-      box-shadow: 0 0 25px rgba(0,255,255,0.6);
-      transform: translateY(-2px);
-    }
-
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(40px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes fadeInScale {
-      from { opacity: 0; transform: scale(0.8); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    @media (max-width: 768px) {
-      .logo-main { font-size: 32px; }
-      .auth-wrapper { padding: 10px; }
-      .back-link { 
-        position: relative; 
-        margin: 20px auto 30px; 
-        display: inline-block; 
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
       }
-      .auth-form { padding: 30px 20px; }
-    }
-  </style>
 
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(
+          135deg,
+          #001a33 0%,
+          #0a0033 50%,
+          #1a0033 100%
+        );
+        color: #e8f1ff;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+          linear-gradient(
+            0deg,
+            transparent 24%,
+            rgba(0, 255, 255, 0.03) 25%,
+            rgba(0, 255, 255, 0.03) 26%,
+            transparent 27%,
+            transparent 74%,
+            rgba(0, 255, 255, 0.03) 75%,
+            rgba(0, 255, 255, 0.03) 76%,
+            transparent 77%
+          ),
+          linear-gradient(
+            90deg,
+            transparent 24%,
+            rgba(0, 255, 255, 0.03) 25%,
+            rgba(0, 255, 255, 0.03) 26%,
+            transparent 27%,
+            transparent 74%,
+            rgba(0, 255, 255, 0.03) 75%,
+            rgba(0, 255, 255, 0.03) 76%,
+            transparent 77%
+          );
+        background-size: 60px 60px;
+        animation: gridShift 20s linear infinite;
+        z-index: -2;
+      }
+      @keyframes gridShift {
+        0% {
+          transform: translateY(0);
+        }
+        100% {
+          transform: translateY(60px);
+        }
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(
+            circle at 15% 40%,
+            rgba(0, 150, 255, 0.12) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 85% 75%,
+            rgba(255, 0, 200, 0.12) 0%,
+            transparent 50%
+          );
+        animation: orbShift 25s ease-in-out infinite;
+        z-index: -1;
+      }
+      @keyframes orbShift {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(40px, -40px);
+        }
+      }
+
+      .cursor-glow {
+        position: fixed;
+        width: 30px;
+        height: 30px;
+        border: 2px solid #0ff;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        box-shadow: 0 0 20px #0ff;
+        display: none;
+      }
+      .cursor-glow.active {
+        display: block;
+      }
+
+      .auth-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .auth-container {
+        max-width: 450px;
+        width: 100%;
+        position: relative;
+        z-index: 10;
+      }
+
+      .auth-orb-1,
+      .auth-orb-2 {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(40px);
+      }
+      .auth-orb-1 {
+        width: 350px;
+        height: 350px;
+        background: radial-gradient(
+          circle,
+          rgba(0, 255, 255, 0.18),
+          transparent
+        );
+        top: -150px;
+        left: -150px;
+        animation: float1 12s ease-in-out infinite;
+      }
+      .auth-orb-2 {
+        width: 280px;
+        height: 280px;
+        background: radial-gradient(
+          circle,
+          rgba(255, 0, 200, 0.15),
+          transparent
+        );
+        bottom: -120px;
+        right: -120px;
+        animation: float2 15s ease-in-out infinite;
+      }
+      @keyframes float1 {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(35px, 35px);
+        }
+      }
+      @keyframes float2 {
+        0%,
+        100% {
+          transform: translate(0, 0);
+        }
+        50% {
+          transform: translate(-35px, -35px);
+        }
+      }
+
+      .auth-header {
+        text-align: center;
+        margin-bottom: 50px;
+      }
+      .logo-main {
+        font-size: 42px;
+        font-weight: 900;
+        background: linear-gradient(90deg, #0ff, #00ffff, #ff00c8);
+        background-size: 300% 300%;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation:
+          glow 3s ease-in-out infinite,
+          gradientShift 4s ease-in-out infinite;
+        letter-spacing: -2px;
+        margin-bottom: 8px;
+      }
+      .auth-subtitle {
+        font-size: 16px;
+        color: #b8e0ff;
+        letter-spacing: 0.5px;
+      }
+      @keyframes glow {
+        0%,
+        100% {
+          text-shadow: 0 0 30px rgba(0, 255, 255, 0.8);
+        }
+        50% {
+          text-shadow: 0 0 40px rgba(0, 255, 255, 1);
+        }
+      }
+      @keyframes gradientShift {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      .auth-tabs {
+        display: flex;
+        background: rgba(5, 0, 35, 0.95);
+        border: 2px solid rgba(0, 255, 255, 0.4);
+        border-radius: 50px;
+        overflow: hidden;
+        margin-bottom: 40px;
+        box-shadow: 0 0 40px rgba(0, 255, 255, 0.3);
+      }
+      .tab-btn {
+        flex: 1;
+        padding: 18px 28px;
+        background: transparent;
+        color: #b8e0ff;
+        border: none;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.4s;
+        text-transform: uppercase;
+      }
+      .tab-btn.active {
+        background: linear-gradient(135deg, #00ffff, #ff00c8);
+        color: #000;
+        box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.3);
+      }
+      .tab-btn:hover:not(.active) {
+        color: #00ffff;
+        text-shadow: 0 0 15px #00ffff;
+      }
+
+      .auth-form {
+        display: none;
+        background: rgba(5, 0, 35, 0.95);
+        border-radius: 24px;
+        padding: 40px;
+        border: 2px solid rgba(0, 255, 255, 0.3);
+        backdrop-filter: blur(20px);
+        animation: slideUp 0.6s ease-out;
+      }
+      .auth-form.active {
+        display: block;
+      }
+      .input-group {
+        position: relative;
+        margin-bottom: 30px;
+      }
+      .auth-form input {
+        width: 100%;
+        padding: 20px 24px;
+        background: rgba(10, 0, 40, 0.8);
+        border: 2px solid rgba(0, 255, 255, 0.3);
+        border-radius: 16px;
+        color: #e8f1ff;
+        font-size: 16px;
+        transition: all 0.4s;
+        backdrop-filter: blur(15px);
+      }
+      .auth-form input::placeholder {
+        color: transparent;
+      }
+      .auth-form input:focus {
+        outline: none;
+        border-color: #00ffff;
+        box-shadow: 0 0 30px rgba(0, 255, 255, 0.6);
+        transform: translateY(-2px);
+      }
+      .input-label {
+        position: absolute;
+        top: 20px;
+        left: 24px;
+        color: #b8e0ff;
+        font-size: 14px;
+        font-weight: 600;
+        pointer-events: none;
+        transition: all 0.3s;
+        letter-spacing: 0.5px;
+      }
+      .input-glow {
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        right: 2px;
+        bottom: 2px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #00ffff, #ff00c8);
+        opacity: 0;
+        transition: opacity 0.4s;
+        z-index: -1;
+      }
+      .auth-form input:focus + .input-glow {
+        opacity: 1;
+      }
+
+      .auth-btn {
+        width: 100%;
+        padding: 20px;
+        border-radius: 50px;
+        font-size: 16px;
+        font-weight: 700;
+        border: 2px solid rgba(0, 255, 255, 0.8);
+        background: rgba(0, 255, 255, 0.15);
+        color: #00ffff;
+        cursor: pointer;
+        transition: all 0.4s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-top: 10px;
+      }
+      .auth-btn:hover {
+        background: rgba(0, 255, 255, 0.3);
+        transform: translateY(-4px);
+        box-shadow: 0 0 50px rgba(0, 255, 255, 0.8);
+      }
+
+      /* NEW PROFILE SECTION */
+      .profile-section {
+        display: none;
+        background: rgba(5, 0, 35, 0.95);
+        border-radius: 24px;
+        padding: 50px;
+        border: 2px solid rgba(0, 255, 88, 0.5);
+        backdrop-filter: blur(20px);
+        text-align: center;
+        animation: slideUp 0.6s ease-out;
+      }
+      .profile-section.active {
+        display: block;
+      }
+      .profile-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #00ffff, #ff00c8);
+        margin: 0 auto 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        font-weight: bold;
+        color: #000;
+        box-shadow: 0 0 50px rgba(0, 255, 255, 0.6);
+        animation: avatarPulse 2s ease-in-out infinite;
+      }
+      @keyframes avatarPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      .profile-name {
+        font-size: 32px;
+        font-weight: 800;
+        color: #00ffff;
+        margin-bottom: 10px;
+        text-shadow: 0 0 30px #00ffff;
+      }
+      .profile-email {
+        font-size: 18px;
+        color: #b8e0ff;
+        margin-bottom: 40px;
+      }
+      .logout-btn {
+        width: 100%;
+        padding: 20px;
+        border-radius: 50px;
+        font-size: 16px;
+        font-weight: 700;
+        background: rgba(255, 0, 200, 0.2);
+        border: 2px solid rgba(255, 0, 200, 0.8);
+        color: #ff00c8;
+        cursor: pointer;
+        transition: all 0.4s;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .logout-btn:hover {
+        background: rgba(255, 0, 200, 0.4);
+        transform: translateY(-4px);
+        box-shadow: 0 0 50px rgba(255, 0, 200, 0.8);
+      }
+
+      .form-error {
+        color: #ff6b6b;
+        font-size: 14px;
+        margin-top: 15px;
+        text-align: center;
+        min-height: 20px;
+        padding: 10px;
+      }
+      .back-link {
+        position: absolute;
+        top: 30px;
+        left: 30px;
+        color: #0ff;
+        text-decoration: none;
+        font-weight: 600;
+        padding: 12px 24px;
+        border: 2px solid rgba(0, 255, 255, 0.5);
+        border-radius: 25px;
+        transition: all 0.3s;
+      }
+      .back-link:hover {
+        background: rgba(0, 255, 255, 0.1);
+        box-shadow: 0 0 25px rgba(0, 255, 255, 0.6);
+        transform: translateY(-2px);
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @media (max-width: 768px) {
+        .logo-main {
+          font-size: 32px;
+        }
+        .auth-wrapper {
+          padding: 10px;
+        }
+        .back-link {
+          position: relative;
+          margin: 20px auto 30px;
+          display: inline-block;
+        }
+      }
+    </style>
+  </head>
   <body>
-    <!-- SAME HTML -->
     <div class="cursor-glow" id="cursorGlow"></div>
     <div class="auth-wrapper">
       <a href="index.html" class="back-link">← PORTFOLIO</a>
@@ -350,6 +465,7 @@
           <p class="auth-subtitle">Access your personal portal</p>
         </div>
 
+        <!-- TABS -->
         <div class="auth-tabs">
           <button class="tab-btn active" data-tab="login">LOGIN</button>
           <button class="tab-btn" data-tab="signup">SIGNUP</button>
@@ -402,43 +518,33 @@
           <div class="form-error" id="signupError"></div>
         </form>
 
-        <!-- SUCCESS -->
-        <div class="auth-success" id="authSuccess">
-          <span class="success-icon">✓</span>
-          <h3 id="successTitle">ACCESS GRANTED</h3>
-          <p id="successMessage">Returning to portfolio...</p>
-          <div style="margin-top: 30px">
-            <button
-              class="auth-btn"
-              onclick="goToWebsite()"
-              style="width: 48%; margin-right: 4%"
-            >
-              ENTER
-            </button>
-            <button
-              class="auth-btn"
-              onclick="stayHere()"
-              style="
-                width: 48%;
-                background: rgba(255, 0, 200, 0.2);
-                border-color: rgba(255, 0, 200, 0.8);
-              "
-            >
-              STAY
-            </button>
-          </div>
+        <!-- NEW PROFILE SECTION -->
+        <div class="profile-section" id="profileSection">
+          <div class="profile-avatar">👤</div>
+          <div class="profile-name" id="profileName">User</div>
+          <div class="profile-email" id="profileEmail">user@example.com</div>
+          <button class="logout-btn" onclick="logoutUser()">LOGOUT</button>
+          <button
+            class="auth-btn"
+            onclick="goToWebsite()"
+            style="margin-top: 15px"
+          >
+            GO TO PORTFOLIO
+          </button>
         </div>
       </div>
     </div>
 
     <script>
-      // Global functions for buttons
+      // Global functions
       function goToWebsite() {
         window.location.href = "index.html";
       }
 
-      function stayHere() {
-        document.getElementById("authSuccess").classList.remove("active");
+      function logoutUser() {
+        localStorage.removeItem("user");
+        localStorage.removeItem("registeredUsers");
+        document.getElementById("profileSection").classList.remove("active");
         document.getElementById("loginForm").classList.add("active");
         document
           .querySelector('.tab-btn[data-tab="login"]')
@@ -446,128 +552,195 @@
         document
           .querySelector('.tab-btn[data-tab="signup"]')
           .classList.remove("active");
+        document
+          .querySelectorAll("input")
+          .forEach((input) => (input.value = ""));
+        document.getElementById("loginError").textContent = "";
+        document.getElementById("signupError").textContent = "";
+        hideNotification(); // Hide notification on logout
       }
 
-      // Cursor (same)
+      // NEW: Success Notification
+      function showNotification(message, isSuccess = true) {
+        // Remove existing notification
+        const existing = document.getElementById("successNotification");
+        if (existing) existing.remove();
+
+        const notification = document.createElement("div");
+        notification.id = "successNotification";
+        notification.className = `notification ${isSuccess ? "success" : "error"}`;
+        notification.innerHTML = `
+      <span>${message}</span>
+      <button onclick="hideNotification()" style="background:none;border:none;color:inherit;font-size:18px;cursor:pointer;">×</span>
+    `;
+
+        document.body.appendChild(notification);
+
+        // Auto-hide after 3 seconds
+        setTimeout(() => {
+          if (notification.parentNode) {
+            notification.classList.add("hide");
+            setTimeout(() => notification.remove(), 300);
+          }
+        }, 3000);
+      }
+
+      function hideNotification() {
+        const notification = document.getElementById("successNotification");
+        if (notification) {
+          notification.classList.add("hide");
+          setTimeout(() => notification.remove(), 300);
+        }
+      }
+
+      // Cursor
       document.addEventListener("mousemove", (e) => {
         const cursor = document.getElementById("cursorGlow");
         cursor.style.left = e.clientX - 15 + "px";
         cursor.style.top = e.clientY - 15 + "px";
         cursor.classList.add("active");
       });
-      document.addEventListener("mouseleave", () => {
-        document.getElementById("cursorGlow").classList.remove("active");
-      });
+      document.addEventListener("mouseleave", () =>
+        document.getElementById("cursorGlow").classList.remove("active"),
+      );
 
-      // MAIN AUTH LOGIC - FIXED
+      // MAIN AUTH SYSTEM
       document.addEventListener("DOMContentLoaded", () => {
         const tabs = document.querySelectorAll(".tab-btn");
         const forms = document.querySelectorAll(".auth-form");
         const loginForm = document.getElementById("loginForm");
         const signupForm = document.getElementById("signupForm");
-        const successEl = document.getElementById("authSuccess");
+        const profileSection = document.getElementById("profileSection");
 
-        // HIDE SUCCESS ON START
-        successEl.classList.remove("active");
+        // Hide profile initially
+        profileSection.classList.remove("active");
 
         // Tab switching
         tabs.forEach((tab, index) => {
           tab.addEventListener("click", () => {
-            // Reset everything
             tabs.forEach((t) => t.classList.remove("active"));
             forms.forEach((f) => f.classList.remove("active"));
-            successEl.classList.remove("active");
+            profileSection.classList.remove("active");
+            hideNotification(); // Hide notification on tab switch
 
             tab.classList.add("active");
-
-            if (index === 0) {
-              loginForm.classList.add("active");
-            } else {
-              signupForm.classList.add("active");
-            }
+            if (index === 0) loginForm.classList.add("active");
+            else signupForm.classList.add("active");
           });
         });
 
-        // LOGIN
+        // Get registered users
+        let registeredUsers =
+          JSON.parse(localStorage.getItem("registeredUsers")) || {};
+
+        // LOGIN - Shows notification + profile
         loginForm.addEventListener("submit", (e) => {
           e.preventDefault();
 
-          const email = document.getElementById("loginEmail").value.trim();
-          const password = document.getElementById("loginPassword").value;
+          const email = document
+            .getElementById("loginEmail")
+            .value.trim()
+            .toLowerCase();
+          const password = document
+            .getElementById("loginPassword")
+            .value.trim();
           const error = document.getElementById("loginError");
 
           error.textContent = "";
 
-          if (!email || !password) {
-            error.textContent = "Email and password required";
-            return;
-          }
-          if (password.length < 6) {
-            error.textContent = "Password must be 6+ characters";
-            return;
-          }
-
-          const users = {
+          const allUsers = {
             "test@example.com": "123456",
             "admin@apeiron.com": "portal2026",
+            ...registeredUsers,
           };
 
-          if (users[email] && users[email] === password) {
+          if (allUsers[email] && allUsers[email] === password) {
+            // SUCCESS - Save user + Show notification
             localStorage.setItem(
               "user",
               JSON.stringify({ email, loggedIn: true }),
             );
-            showSuccess("Welcome back! Login successful.");
+
+            // UPDATE PROFILE
+            document.getElementById("profileEmail").textContent = email;
+            document.getElementById("profileName").textContent =
+              email.split("@")[0].charAt(0).toUpperCase() +
+              email.split("@")[0].slice(1);
+
+            // HIDE FORMS + SHOW PROFILE
+            forms.forEach((f) => f.classList.remove("active"));
+            tabs.forEach((t) => t.classList.remove("active"));
+            profileSection.classList.add("active");
+
+            // 🎉 SHOW SUCCESS NOTIFICATION
+            showNotification("LOGIN SUCCESSFUL! Welcome back!", true);
           } else {
             error.textContent = "❌ Invalid email or password";
             document.getElementById("loginEmail").value = "";
             document.getElementById("loginPassword").value = "";
+            showNotification("Invalid email or password", false);
           }
         });
 
-        // SIGNUP
+        // SIGNUP - Shows notification + profile
         signupForm.addEventListener("submit", (e) => {
           e.preventDefault();
 
           const name = document.getElementById("signupName").value.trim();
-          const email = document.getElementById("signupEmail").value.trim();
-          const password = document.getElementById("signupPassword").value;
+          const email = document
+            .getElementById("signupEmail")
+            .value.trim()
+            .toLowerCase();
+          const password = document
+            .getElementById("signupPassword")
+            .value.trim();
           const error = document.getElementById("signupError");
 
           error.textContent = "";
 
           if (!name || !email || !password) {
             error.textContent = "All fields required";
+            showNotification("Please fill all fields", false);
             return;
           }
           if (password.length < 6) {
             error.textContent = "Password must be 6+ characters";
+            showNotification("Password too short", false);
             return;
           }
           if (!email.includes("@")) {
             error.textContent = "Valid email required";
+            showNotification("Invalid email format", false);
             return;
           }
 
-          // SAVE USER - BUT DON'T REDIRECT YET
+          if (registeredUsers[email]) {
+            error.textContent = "Email already registered";
+            showNotification("Email already exists", false);
+            return;
+          }
+
+          // SAVE USER
+          registeredUsers[email] = password;
+          localStorage.setItem(
+            "registeredUsers",
+            JSON.stringify(registeredUsers),
+          );
           localStorage.setItem(
             "user",
             JSON.stringify({ name, email, loggedIn: true }),
           );
-          showSuccess("Account created successfully!");
-        });
 
-        function showSuccess(message) {
-          // Hide all forms
+          // Show profile immediately
+          document.getElementById("profileName").textContent = name;
+          document.getElementById("profileEmail").textContent = email;
           forms.forEach((f) => f.classList.remove("active"));
           tabs.forEach((t) => t.classList.remove("active"));
+          profileSection.classList.add("active");
 
-          // Show success with custom message
-          document.getElementById("successTitle").textContent =
-            "ACCESS GRANTED";
-          document.getElementById("successMessage").textContent = message;
-          successEl.classList.add("active");
-        }
+          // 🎉 SHOW SUCCESS NOTIFICATION
+          showNotification("ACCOUNT CREATED SUCCESSFULLY!", true);
+        });
       });
     </script>
   </body>
